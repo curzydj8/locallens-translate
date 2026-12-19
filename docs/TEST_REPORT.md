@@ -1,0 +1,101 @@
+# 测试报告
+
+日期：2026-12-19。构建：`./build.sh` 一键产出双 ABI APK（见 `PERFORMANCE.md`
+体积与 SHA256），`apksigner verify` v2/v3 通过。
+
+## 环境与重要前提
+
+- 模拟器 AVD x28：API 28、x86_64、default 镜像（无 GMS）、960×540、RAM 1536 MB。
+- **本机无 KVM 硬件加速**（无 `/dev/kvm`、CPU 无 vmx/svm），模拟器以
+  `ANDROID_I_WANT_MY_TCG=yes -accel off` 纯软件模拟（TCG）运行，
+  宿主内存紧张。所有耗时慢约两个数量级，只作功能证据，不作性能结论。
+- 断网条件：`svc wifi disable` + `svc data disable` 后
+  `dumpsys connectivity` 显示 `Active default network: none`；
+  全部测试在此状态完成。飞行模式广播被 shell 权限拒绝，以此为等价条件。
+- 权限：`aapt2 dump permissions` 两包均只有 `android.permission.CAMERA`，
+  无 INTERNET（见 `OFFLINE_VERIFICATION.md`）。
+- 测试触发：应用内置测试钩子（intent extras，代码注释标明），
+  结果以 `LOCALLENS_TEST` 前缀打 logcat；截图在 `docs/screenshots/`。
+
+## 结果总览
+
+| # | 用例 | 结果 |
+|---|---|---|
+| 1 | x86_64 APK 安装并启动首页 | PASS（`01-home.png`） |
+| 2 | 文字翻译 en→zh 整句 | PASS（`02-translate-en-zh.png`） |
+| 3 | 文字翻译 zh→en 整句 | PASS（`03-translate-zh-en.png`） |
+| 4 | OCR 测试图识别 + 逐行翻译 | PASS 6/6（640×380 缩放图，`04-ocr-result.png`） |
+| 5 | OCR 原尺寸 1280×760 图 | TCG 下 13 分钟未完成，中止（非功能失败，见下） |
+| 6 | 镜头页实时预览（虚拟场景相机） | PASS 预览与控件（`05-lens-realtime.png`） |
+| 7 | 权限清单无 INTERNET | PASS |
+| 8 | 断网状态全流程 | PASS |
+| 9 | Tokenizer 主机回归 vs 探针官方编码 | PASS 5/5（`tools/tokenizer-host-test/run.sh`） |
+| 10 | arm64 APK 运行 | 未测（无 arm 设备/加速环境） |
+| 11 | 真机相机/性能/实时叠加文字 | 未测 |
+
+## 明细
+
+### 文字翻译
+
+```
+test_text="Hello world. This is an offline translation test." dir=en-zh
+→ 你好,这是一次离线翻译测试        (234901 ms，含冷启动加载，TCG)
+test_text="机器学习正在改变我们的工作方式。" dir=zh-en
+→ Machine learning is changing our way of working.   (286300 ms，含复制+加载，TCG)
+test_text="Hello," dir=en-zh → 哈啰   (63468 ms，含首次复制+加载，TCG)
+```
+
+zh→en 输出与云端探针逐字一致；en→zh 因分段（"Hello world." 独立成段）
+少了「世界」，其余与探针一致。模型首次复制大小校验通过
+（encoder 52,899,742 B / decoder 59,842,102 B），ORT 版本日志 1.32.0，
+遥测关闭且无网络权限下初始化正常——探针遗留的「剥离 ORT manifest
+后初始化」待验项至此闭环。
+
+### OCR + 翻译
+
+原图 `probe/test_ocr.png`（1280×760）推入应用外部目录经测试钩子触发，
+TCG 下 det+rec 运行 13 分钟未完成而中止；改推同内容 640×380 缩放图，
+结果 6/6 行全对（det 框数 6，轴对齐简化后处理）：
+
+| 识别文本 | det | rec | 译文（zh→en 自动判语） |
+|---|---:|---:|---|
+| 本地离线翻译测试 | 0.907 | 0.999 | Local Offline Translation Test |
+| Hello LocalLens 2026 | 0.901 | 0.996 | Hello, LocalLens 2026 |
+| 请勿打扰 No Smoking | 0.902 | 0.997 | No Smoking |
+| 地铁站入口Metro Entrance | 0.896 | 0.990 | Metro Equality, subway entrance |
+| 价格128.50元/千克 | 0.894 | 0.969 | Prices RMB 128.50/kg |
+| Opening hours: 09:30 - 21:00 | 0.897 | 0.997 | Coming hours: 09:30 - 21:00 |
+
+耗时（TCG）：det 153,904 ms，rec 576,804 ms，OCR+6 行翻译总 1,848,052 ms。
+结果页原图+覆盖框+列表+复制全部入口正常（`04-ocr-result.png`）；
+密集行距下译文标签互相重叠，是已知 UI 瑕疵（标签置于框上方），未修。
+
+### 镜头页
+
+虚拟场景后置相机打开成功（id=0，预览 1280×720），实时/拍照模式切换、
+语言条、相册、快门、暂停、仅译文/原文+译文控件齐全（`05-lens-realtime.png`）。
+虚拟场景无文字且 TCG 单帧分析极慢，实时叠加译文未做端到端验证。
+
+### 主机侧回归
+
+`tools/tokenizer-host-test/run.sh`：桌面 JVM 用桩 Context 跑应用
+`Tokenizer.java`，5 句编码模型 id 与探针官方 SentencePiece 路径逐一一致。
+
+## 测试中发现并已修复的问题
+
+1. 空 `View` 间隔件在 AT_MOST 测量下撑满父容器，首页只剩标题——
+   间隔件改明确 1px 高度，三屏改 MATCH_PARENT，输入/译文卡改权重自适应。
+2. `.onnx` 资产被 aapt2 默认 deflate 压缩（与 Stored 规格不符）——
+   `aapt2 link -0 onnx` 强制 Stored（体积代价见 `PERFORMANCE.md`）。
+3. Manifest 缺 versionCode/versionName——已补 1 / 1.0.0。
+
+## 未测与风险
+
+- 真机（arm64）相机对焦/方向、推理延迟、发热、2 GB 低内存机型：未测。
+- 实时叠加在真实文字场景的帧率与框稳定性：未测（仅预览+控件验证）。
+- 相册选择器 UI 流程、粘贴/复制/暂停等点击交互：代码已实现，
+  本轮未逐项点测（结果页数据流已由测试钩子覆盖）。
+- OCR 轴对齐框对倾斜/透视/竖排文字的退化：未测，预期弱于探针旋转框。
+- OPUS-MT 译文质量缺陷（否定、标点等）见 `MODEL_GUIDE.md`。
+- APK 266.6 MiB（arm64）体积大；debug 签名，正式发布须换签名并做
+  CC-BY-4.0 署名随包（`model-assets/LICENSES.md`）与 en→zh 许可口径确认。

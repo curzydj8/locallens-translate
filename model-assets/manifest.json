@@ -1,0 +1,113 @@
+{
+  "app": "LocalLens Translate",
+  "version": "1.0.0",
+  "runtime": {
+    "name": "ONNX Runtime Android",
+    "version": "1.32.0",
+    "license": "MIT",
+    "aar": "downloads/onnxruntime-android-1.32.0.aar",
+    "aar_sha256": "8e8dbb412ed4939675a157702f0c1e3621b436a645af7f7244536ac20bfad628"
+  },
+  "models": [
+    {
+      "asset_path": "assets/models/translation/zh-en/encoder.onnx",
+      "source_path": "model-assets/translation/zh-en/onnx/encoder_model_quantized.onnx",
+      "description": "OPUS-MT zh->en encoder INT8",
+      "bytes": 52899742,
+      "sha256": "84d5e171b626bc8b6b220d022ac58696e9528c25deeacca62b5cbf4364547a99",
+      "license": "CC-BY-4.0",
+      "origin": "Helsinki-NLP/opus-mt-zh-en via Xenova/opus-mt-zh-en@39d480d52a9ea3065a1f117adfe4dbc55de10e6f"
+    },
+    {
+      "asset_path": "assets/models/translation/zh-en/decoder.onnx",
+      "source_path": "model-assets/translation/zh-en/onnx/decoder_model_quantized.onnx",
+      "description": "OPUS-MT zh->en decoder INT8 (non-merged)",
+      "bytes": 59842102,
+      "sha256": "debcc3054b9ff9aaed972bd6e251a459abe1e2f1402da1efa63163dc2f46ef73",
+      "license": "CC-BY-4.0",
+      "origin": "Helsinki-NLP/opus-mt-zh-en via Xenova/opus-mt-zh-en@39d480d52a9ea3065a1f117adfe4dbc55de10e6f"
+    },
+    {
+      "asset_path": "assets/models/translation/zh-en/source_pieces.tsv",
+      "source_path": "model-assets/translation/zh-en/source_pieces.tsv",
+      "description": "SentencePiece unigram pieces export",
+      "bytes": 1249985,
+      "sha256": "e40ee34f86f0cbf17fadacc2bd3cb50af5aa93882961be166a9b550b6cc9e033",
+      "license": "CC-BY-4.0",
+      "origin": "exported from Helsinki-NLP source.spm"
+    },
+    {
+      "asset_path": "assets/models/translation/zh-en/target_pieces.tsv",
+      "source_path": "model-assets/translation/zh-en/target_pieces.tsv",
+      "description": "SentencePiece unigram pieces export",
+      "bytes": 1253563,
+      "sha256": "60ae2e292f6715f5ae3c066c4c586455987d8837aefe4e6d10814c7917d91632",
+      "license": "CC-BY-4.0",
+      "origin": "exported from Helsinki-NLP target.spm"
+    },
+    {
+      "asset_path": "assets/models/translation/en-zh/encoder.onnx",
+      "source_path": "model-assets/translation/en-zh/onnx/encoder_model_quantized.onnx",
+      "description": "OPUS-MT en->zh encoder INT8",
+      "bytes": 52899742,
+      "sha256": "d3b7912bf6a9bd27e4c074c2df91d4ff3d5b4bc5f7f6c8d7cc9c805c98fbafee",
+      "license": "CC-BY-4.0 (see LICENSES note)",
+      "origin": "Helsinki-NLP/opus-mt-en-zh via Xenova/opus-mt-en-zh@046f55aec303cdee3e0318604406d4df20f1e8ea"
+    },
+    {
+      "asset_path": "assets/models/translation/en-zh/decoder.onnx",
+      "source_path": "model-assets/translation/en-zh/onnx/decoder_model_quantized.onnx",
+      "description": "OPUS-MT en->zh decoder INT8 (non-merged)",
+      "bytes": 59842102,
+      "sha256": "2c66a3981099b40edbb3a0d65e015d05964d42fecb9780f8422776eff5939112",
+      "license": "CC-BY-4.0 (see LICENSES note)",
+      "origin": "Helsinki-NLP/opus-mt-en-zh via Xenova/opus-mt-en-zh@046f55aec303cdee3e0318604406d4df20f1e8ea"
+    },
+    {
+      "asset_path": "assets/models/translation/en-zh/source_pieces.tsv",
+      "source_path": "model-assets/translation/en-zh/source_pieces.tsv",
+      "description": "SentencePiece unigram pieces export",
+      "bytes": 1253462,
+      "sha256": "4bf482f1e16b984ad8e150c3c88b2a2c382ee34dcad0698916595373963c4767",
+      "license": "CC-BY-4.0",
+      "origin": "exported from Helsinki-NLP source.spm"
+    },
+    {
+      "asset_path": "assets/models/translation/en-zh/target_pieces.tsv",
+      "source_path": "model-assets/translation/en-zh/target_pieces.tsv",
+      "description": "SentencePiece unigram pieces export",
+      "bytes": 1249908,
+      "sha256": "f104dc1f21be805c8664d0aa55fcdeeeebff47968f0da4ec913b89a720fd88da",
+      "license": "CC-BY-4.0",
+      "origin": "exported from Helsinki-NLP target.spm"
+    },
+    {
+      "asset_path": "assets/models/ocr/det.onnx",
+      "source_path": "downloads/rapidocr-models/ch_PP-OCRv4_det_infer.onnx",
+      "description": "PP-OCRv4 mobile DB detection",
+      "bytes": 4745517,
+      "sha256": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+      "license": "Apache-2.0",
+      "origin": "RapidOCR rapidocr-onnxruntime 1.4.4 wheel (PaddleOCR PP-OCRv4)"
+    },
+    {
+      "asset_path": "assets/models/ocr/rec.onnx",
+      "source_path": "downloads/rapidocr-models/ch_PP-OCRv4_rec_infer.onnx",
+      "description": "PP-OCRv4 mobile CRNN recognition",
+      "bytes": 10857958,
+      "sha256": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+      "license": "Apache-2.0",
+      "origin": "RapidOCR rapidocr-onnxruntime 1.4.4 wheel (PaddleOCR PP-OCRv4)"
+    },
+    {
+      "asset_path": "assets/models/ocr/ppocr_keys_v4.txt",
+      "source_path": "downloads/rapidocr-models/ppocr_keys_v4.txt",
+      "description": "OCR dictionary 6623 chars exported from rec model metadata",
+      "bytes": 26250,
+      "sha256": "a1c84d9bdb9ab29043c58896224d32941783eb821629618416dcb08f12886492",
+      "license": "Apache-2.0",
+      "origin": "exported from PP-OCRv4 rec model metadata"
+    }
+  ],
+  "total_model_bytes": 246120331
+}

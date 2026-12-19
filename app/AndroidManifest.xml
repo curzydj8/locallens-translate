@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LocalLens Translate 清单。
+  离线硬保证：只声明 CAMERA 权限，绝不声明 INTERNET / ACCESS_NETWORK_STATE。
+  ORT AAR 自带 manifest（含 INTERNET 与遥测 provider）不合并，手动构建只取
+  classes.jar 与 jni .so，见 build.sh 与 docs/OFFLINE_VERIFICATION.md。
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.locallens.translate"
+    android:versionCode="1"
+    android:versionName="1.0.0">
+
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
+    <application
+        android:label="LocalLens 翻译"
+        android:largeHeap="true"
+        android:extractNativeLibs="true"
+        android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

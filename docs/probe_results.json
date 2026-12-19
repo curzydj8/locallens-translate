@@ -1,0 +1,2299 @@
+{
+ "env": {
+  "python": "3.12.3",
+  "onnxruntime": "1.32.0",
+  "sentencepiece": "0.2.3",
+  "cpu_count": 4
+ },
+ "directions": {
+  "zh-en": {
+   "repo": "Xenova/opus-mt-zh-en",
+   "revision": "39d480d52a9ea3065a1f117adfe4dbc55de10e6f",
+   "lang_token": null,
+   "files": {
+    "README.md": {
+     "bytes": 571,
+     "sha256": "5ca823749ad58d6fae244198cf3c3c5a7f319793b6d8904af3029012a76cd589"
+    },
+    "config.json": {
+     "bytes": 1389,
+     "sha256": "293d318fce41dbf04114eac45037bb88a32d7c4ee21011a75e24a8b98ca45ad1"
+    },
+    "generation_config.json": {
+     "bytes": 293,
+     "sha256": "8dc29fef0fe82109f94ef3c2e6ea6bded3215d357b226c34cf7b4630726766c9"
+    },
+    "quantize_config.json": {
+     "bytes": 3124,
+     "sha256": "c4778282349f504c7075f51468ca181d88580fbdc149ed9fcb921db61be4a2eb"
+    },
+    "source.spm": {
+     "bytes": 804677,
+     "sha256": "e27a3a1b539f4959ec72ea60e453f49156289f95d4e6000b29332efc45616203"
+    },
+    "target.spm": {
+     "bytes": 806530,
+     "sha256": "6a881f4717cd7265f53fea54fd3dc689c767c05338fac7a4590f3088cb2d7855"
+    },
+    "special_tokens_map.json": {
+     "bytes": 74,
+     "sha256": "5e4d1f5e759d74cb1c2fe1d165cfc62b5237aa904de759380cd6f43042eec723"
+    },
+    "tokenizer_config.json": {
+     "bytes": 282,
+     "sha256": "08849acc0a539c4749d8665e9d6217735503a97871ccebeea8a762d5fba1acf7"
+    },
+    "tokenizer.json": {
+     "bytes": 6381339,
+     "sha256": "b306d0301cf280bfd647d7067b5ade2a97b987e6d678df110703c002433643ff"
+    },
+    "vocab.json": {
+     "bytes": 1747906,
+     "sha256": "08a119a1defd522fa047cb5e3bfe3e89633e96caa38ced0dc9cee7ef1021a011"
+    },
+    "onnx/encoder_model_quantized.onnx": {
+     "bytes": 52899742,
+     "sha256": "84d5e171b626bc8b6b220d022ac58696e9528c25deeacca62b5cbf4364547a99"
+    },
+    "onnx/decoder_model_quantized.onnx": {
+     "bytes": 59842102,
+     "sha256": "debcc3054b9ff9aaed972bd6e251a459abe1e2f1402da1efa63163dc2f46ef73"
+    }
+   },
+   "tokenizer": {
+    "source": {
+     "model_type": "UNIGRAM",
+     "piece_size": 32000,
+     "vocab_size_spec": 32000,
+     "spm_unk_id": 0,
+     "spm_bos_id": 1,
+     "spm_eos_id": 2,
+     "spm_pad_id": -1,
+     "byte_fallback": false,
+     "split_by_unicode_script": true,
+     "split_by_number": true,
+     "split_by_whitespace": true,
+     "max_sentencepiece_length": 16,
+     "normalizer": "nmt_nfkc",
+     "add_dummy_prefix": true,
+     "remove_extra_whitespaces": true,
+     "precompiled_charsmap_bytes": 237538,
+     "tsv": "model-assets/translation/zh-en/source_pieces.tsv",
+     "tsv_bytes": 1249985,
+     "tsv_sha256": "e40ee34f86f0cbf17fadacc2bd3cb50af5aa93882961be166a9b550b6cc9e033"
+    },
+    "target": {
+     "model_type": "UNIGRAM",
+     "piece_size": 32000,
+     "vocab_size_spec": 32000,
+     "spm_unk_id": 0,
+     "spm_bos_id": 1,
+     "spm_eos_id": 2,
+     "spm_pad_id": -1,
+     "byte_fallback": false,
+     "split_by_unicode_script": true,
+     "split_by_number": true,
+     "split_by_whitespace": true,
+     "max_sentencepiece_length": 16,
+     "normalizer": "nmt_nfkc",
+     "add_dummy_prefix": true,
+     "remove_extra_whitespaces": true,
+     "precompiled_charsmap_bytes": 237538,
+     "tsv": "model-assets/translation/zh-en/target_pieces.tsv",
+     "tsv_bytes": 1253563,
+     "tsv_sha256": "60ae2e292f6715f5ae3c066c4c586455987d8837aefe4e6d10814c7917d91632"
+    }
+   },
+   "onnx_io": {
+    "encoder_inputs": [
+     [
+      "input_ids",
+      [
+       "batch_size",
+       "encoder_sequence_length"
+      ],
+      "tensor(int64)"
+     ],
+     [
+      "attention_mask",
+      [
+       "batch_size",
+       "encoder_sequence_length"
+      ],
+      "tensor(int64)"
+     ]
+    ],
+    "encoder_outputs": [
+     [
+      "last_hidden_state",
+      [
+       "batch_size",
+       "encoder_sequence_length",
+       512
+      ]
+     ]
+    ],
+    "decoder_inputs": [
+     [
+      "encoder_attention_mask",
+      [
+       "batch_size",
+       "encoder_sequence_length"
+      ],
+      "tensor(int64)"
+     ],
+     [
+      "input_ids",
+      [
+       "batch_size",
+       "decoder_sequence_length"
+      ],
+      "tensor(int64)"
+     ],
+     [
+      "encoder_hidden_states",
+      [
+       "batch_size",
+       "encoder_sequence_length",
+       512
+      ],
+      "tensor(float)"
+     ]
+    ],
+    "decoder_outputs": [
+     [
+      "logits",
+      [
+       "batch_size",
+       "decoder_sequence_length",
+       65001
+      ]
+     ],
+     [
+      "present.0.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.0.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.0.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.0.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.1.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.1.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.1.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.1.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.2.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.2.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.2.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.2.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.3.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.3.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.3.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.3.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.4.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.4.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.4.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.4.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.5.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.5.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.5.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.5.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ]
+    ]
+   },
+   "translations": [
+    {
+     "source": "你好，世界。这是一个离线翻译测试。",
+     "output": "Hello, world. It's a offline translation test.",
+     "src_ids": [
+      5349,
+      2,
+      907,
+      9,
+      12654,
+      3877,
+      2970,
+      7925,
+      7458,
+      9,
+      0
+     ],
+     "out_ids": [
+      65000,
+      3833,
+      2,
+      426,
+      5,
+      82,
+      21,
+      22,
+      12,
+      1122,
+      6695,
+      9693,
+      5880,
+      5,
+      0
+     ],
+     "latency_s_median": 0.9059826889997566,
+     "latency_s_runs": [
+      1.4018604440002491,
+      0.9059826889997566,
+      0.8854456849999224
+     ]
+    },
+    {
+     "source": "我明天早上八点去火车站接朋友。",
+     "output": "I'll pick up my friends at the train station tomorrow morning at 8:00.",
+     "src_ids": [
+      103,
+      8455,
+      14022,
+      4115,
+      1005,
+      605,
+      20842,
+      2936,
+      3632,
+      3980,
+      9,
+      0
+     ],
+     "out_ids": [
+      65000,
+      26,
+      21,
+      294,
+      9327,
+      187,
+      158,
+      4951,
+      46,
+      3,
+      8114,
+      6546,
+      6076,
+      3937,
+      46,
+      54335,
+      5,
+      0
+     ],
+     "latency_s_median": 1.1217266109997581,
+     "latency_s_runs": [
+      1.1217266109997581,
+      1.2762189250001938,
+      1.0039235399999598
+     ]
+    },
+    {
+     "source": "这家餐厅的菜很好吃，价格也不贵。",
+     "output": "The restaurant is delicious and expensive.",
+     "src_ids": [
+      799,
+      1208,
+      27221,
+      11,
+      12993,
+      4665,
+      2311,
+      2,
+      4205,
+      5316,
+      11295,
+      9,
+      0
+     ],
+     "out_ids": [
+      65000,
+      24,
+      26869,
+      30,
+      41256,
+      6,
+      18825,
+      5,
+      0
+     ],
+     "latency_s_median": 0.5073328339999534,
+     "latency_s_runs": [
+      0.5073328339999534,
+      0.5821779709999646,
+      0.4155699570001161
+     ]
+    },
+    {
+     "source": "请把窗户打开，让新鲜空气进来。",
+     "output": "Open the window and let the fresh air in.",
+     "src_ids": [
+      1307,
+      514,
+      33172,
+      10965,
+      2,
+      1132,
+      31578,
+      12944,
+      7476,
+      9,
+      0
+     ],
+     "out_ids": [
+      65000,
+      4594,
+      3,
+      10968,
+      6,
+      1391,
+      3,
+      13087,
+      2666,
+      10,
+      5,
+      0
+     ],
+     "latency_s_median": 0.6157849260002877,
+     "latency_s_runs": [
+      0.5156893199996375,
+      0.6671299419999741,
+      0.6157849260002877
+     ]
+    },
+    {
+     "source": "机器学习正在改变我们的工作方式。",
+     "output": "Machine learning is changing our way of working.",
+     "src_ids": [
+      7,
+      16183,
+      2886,
+      729,
+      2012,
+      230,
+      558,
+      1045,
+      9,
+      0
+     ],
+     "out_ids": [
+      65000,
+      54444,
+      5304,
+      30,
+      6743,
+      286,
+      481,
+      4,
+      467,
+      5,
+      0
+     ],
+     "latency_s_median": 0.6138450439998451,
+     "latency_s_runs": [
+      0.512470527000005,
+      0.6725580620000073,
+      0.6138450439998451
+     ]
+    }
+   ],
+   "control_no_lang_token": null,
+   "single_thread_latency_s_median": 0.5156937970000399,
+   "tokenizer_comparison": [
+    {
+     "text": "你好，世界。这是一个离线翻译测试。",
+     "official_ids": [
+      2554,
+      3,
+      365,
+      5,
+      6744,
+      2159,
+      1332,
+      4086,
+      3737,
+      5
+     ],
+     "viterbi_ids": [
+      2554,
+      3,
+      365,
+      5,
+      6744,
+      2159,
+      1332,
+      4086,
+      3737,
+      5
+     ],
+     "match": true
+    },
+    {
+     "text": "我明天早上八点去火车站接朋友。",
+     "official_ids": [
+      38,
+      4237,
+      7933,
+      1947,
+      411,
+      221,
+      12215,
+      1425,
+      1694,
+      1784,
+      5
+     ],
+     "viterbi_ids": [
+      38,
+      4237,
+      7933,
+      1947,
+      411,
+      221,
+      12215,
+      1425,
+      1694,
+      1784,
+      5
+     ],
+     "match": true
+    },
+    {
+     "text": "这家餐厅的菜很好吃，价格也不贵。",
+     "official_ids": [
+      324,
+      494,
+      16633,
+      6,
+      7016,
+      2169,
+      964,
+      3,
+      1984,
+      2268,
+      6798,
+      5
+     ],
+     "viterbi_ids": [
+      324,
+      494,
+      16633,
+      6,
+      7016,
+      2169,
+      964,
+      3,
+      1984,
+      2268,
+      6798,
+      5
+     ],
+     "match": true
+    },
+    {
+     "text": "请把窗户打开，让新鲜空气进来。",
+     "official_ids": [
+      576,
+      191,
+      21369,
+      5738,
+      3,
+      436,
+      20034,
+      7019,
+      3825,
+      5
+     ],
+     "viterbi_ids": [
+      576,
+      191,
+      21369,
+      5738,
+      3,
+      436,
+      20034,
+      7019,
+      3825,
+      5
+     ],
+     "match": true
+    },
+    {
+     "text": "机器学习正在改变我们的工作方式。",
+     "official_ids": [
+      4,
+      9083,
+      1297,
+      286,
+      856,
+      79,
+      238,
+      409,
+      5
+     ],
+     "viterbi_ids": [
+      4,
+      9083,
+      1297,
+      286,
+      856,
+      79,
+      238,
+      409,
+      5
+     ],
+     "match": true
+    },
+    {
+     "text": "2026年12月19日，价格是3.5元。",
+     "official_ids": [
+      4,
+      179,
+      415,
+      10,
+      65,
+      13,
+      304,
+      30,
+      3,
+      1984,
+      22,
+      20833,
+      2872,
+      5
+     ],
+     "viterbi_ids": [
+      4,
+      179,
+      415,
+      10,
+      65,
+      13,
+      304,
+      30,
+      3,
+      1984,
+      22,
+      20833,
+      2872,
+      5
+     ],
+     "match": true
+    },
+    {
+     "text": "我用Python和Java写代码！",
+     "official_ids": [
+      38,
+      236,
+      352,
+      984,
+      7054,
+      2073,
+      8,
+      3008,
+      27659,
+      2025,
+      18391,
+      47
+     ],
+     "viterbi_ids": [
+      38,
+      236,
+      352,
+      984,
+      7054,
+      2073,
+      8,
+      3008,
+      27659,
+      2025,
+      18391,
+      47
+     ],
+     "match": true
+    },
+    {
+     "text": "ＡＢＣ１２３全角字符测试",
+     "official_ids": [
+      4,
+      14780,
+      146,
+      11737,
+      1039,
+      5549,
+      25613,
+      3737
+     ],
+     "viterbi_ids": [
+      4,
+      14780,
+      146,
+      11737,
+      1039,
+      5549,
+      25613,
+      3737
+     ],
+     "match": true
+    },
+    {
+     "text": "  多个   空格  测试  ",
+     "official_ids": [
+      4,
+      3424,
+      4,
+      1780,
+      930,
+      4,
+      3737
+     ],
+     "viterbi_ids": [
+      4,
+      3424,
+      4,
+      1780,
+      930,
+      4,
+      3737
+     ],
+     "match": true
+    },
+    {
+     "text": "未知符号🙂测试",
+     "official_ids": [
+      4,
+      19034,
+      23456,
+      0,
+      3737
+     ],
+     "viterbi_ids": [
+      4,
+      19034,
+      23456,
+      0,
+      3737
+     ],
+     "match": true
+    }
+   ],
+   "combined_vocab_tokenizer_json": {
+    "model_type": "Unigram",
+    "vocab_entries": 65001,
+    "unk_id_in_file": 2,
+    "comparison": [
+     {
+      "text": "你好，世界。这是一个离线翻译测试。",
+      "match": true,
+      "ref_ids": [
+       5349,
+       2,
+       907,
+       9,
+       12654,
+       3877,
+       2970,
+       7925,
+       7458,
+       9
+      ],
+      "viterbi_ids": [
+       5349,
+       2,
+       907,
+       9,
+       12654,
+       3877,
+       2970,
+       7925,
+       7458,
+       9
+      ]
+     },
+     {
+      "text": "我明天早上八点去火车站接朋友。",
+      "match": true,
+      "ref_ids": [
+       103,
+       8455,
+       14022,
+       4115,
+       1005,
+       605,
+       20842,
+       2936,
+       3632,
+       3980,
+       9
+      ],
+      "viterbi_ids": [
+       103,
+       8455,
+       14022,
+       4115,
+       1005,
+       605,
+       20842,
+       2936,
+       3632,
+       3980,
+       9
+      ]
+     },
+     {
+      "text": "这家餐厅的菜很好吃，价格也不贵。",
+      "match": true,
+      "ref_ids": [
+       799,
+       1208,
+       27221,
+       11,
+       12993,
+       4665,
+       2311,
+       2,
+       4205,
+       5316,
+       11295,
+       9
+      ],
+      "viterbi_ids": [
+       799,
+       1208,
+       27221,
+       11,
+       12993,
+       4665,
+       2311,
+       2,
+       4205,
+       5316,
+       11295,
+       9
+      ]
+     },
+     {
+      "text": "请把窗户打开，让新鲜空气进来。",
+      "match": true,
+      "ref_ids": [
+       1307,
+       514,
+       33172,
+       10965,
+       2,
+       1132,
+       31578,
+       12944,
+       7476,
+       9
+      ],
+      "viterbi_ids": [
+       1307,
+       514,
+       33172,
+       10965,
+       2,
+       1132,
+       31578,
+       12944,
+       7476,
+       9
+      ]
+     },
+     {
+      "text": "机器学习正在改变我们的工作方式。",
+      "match": true,
+      "ref_ids": [
+       7,
+       16183,
+       2886,
+       729,
+       2012,
+       230,
+       558,
+       1045,
+       9
+      ],
+      "viterbi_ids": [
+       7,
+       16183,
+       2886,
+       729,
+       2012,
+       230,
+       558,
+       1045,
+       9
+      ]
+     },
+     {
+      "text": "2026年12月19日，价格是3.5元。",
+      "match": false,
+      "ref_ids": [
+       7,
+       434,
+       883,
+       31,
+       157,
+       41,
+       714,
+       75,
+       2,
+       4205,
+       69,
+       28590,
+       5731,
+       9
+      ],
+      "viterbi_ids": [
+       767,
+       883,
+       31,
+       157,
+       41,
+       714,
+       75,
+       2,
+       4205,
+       69,
+       28590,
+       5731,
+       9
+      ]
+     },
+     {
+      "text": "我用Python和Java写代码！",
+      "match": true,
+      "ref_ids": [
+       103,
+       646,
+       556,
+       466,
+       496,
+       800,
+       16,
+       2641,
+       24347,
+       4112,
+       30551,
+       48
+      ],
+      "viterbi_ids": [
+       103,
+       646,
+       556,
+       466,
+       496,
+       800,
+       16,
+       2641,
+       24347,
+       4112,
+       30551,
+       48
+      ]
+     },
+     {
+      "text": "ＡＢＣ１２３全角字符测试",
+      "match": false,
+      "ref_ids": [
+       7,
+       12594,
+       173,
+       16019,
+       2353,
+       9981,
+       32868,
+       7458
+      ],
+      "viterbi_ids": [
+       78,
+       32940,
+       16019,
+       2353,
+       9981,
+       32868,
+       7458
+      ]
+     },
+     {
+      "text": "  多个   空格  测试  ",
+      "match": true,
+      "ref_ids": [
+       7,
+       6657,
+       7,
+       3485,
+       2019,
+       7,
+       7458
+      ],
+      "viterbi_ids": [
+       7,
+       6657,
+       7,
+       3485,
+       2019,
+       7,
+       7458
+      ]
+     },
+     {
+      "text": "未知符号🙂测试",
+      "match": true,
+      "ref_ids": [
+       7,
+       31403,
+       36810,
+       1,
+       7458
+      ],
+      "viterbi_ids": [
+       7,
+       31403,
+       36810,
+       1,
+       7458
+      ]
+     }
+    ]
+   }
+  },
+  "en-zh": {
+   "repo": "Xenova/opus-mt-en-zh",
+   "revision": "046f55aec303cdee3e0318604406d4df20f1e8ea",
+   "lang_token": ">>cmn_Hans<<",
+   "files": {
+    "README.md": {
+     "bytes": 571,
+     "sha256": "4aeb4d31c2b0ab8dd06aaa6c8705f8bdada6869ca67def9c2e1f5475ff007530"
+    },
+    "config.json": {
+     "bytes": 1503,
+     "sha256": "4727d1229a04f95bf6f39abf949d8080615433d99d6ebd85f81c09edd247d5fa"
+    },
+    "generation_config.json": {
+     "bytes": 293,
+     "sha256": "b743baabb7da4c1a2f19fe558bd6b4c0c7c3b0762fcb5ca7a48fe5a2c2219803"
+    },
+    "quantize_config.json": {
+     "bytes": 3124,
+     "sha256": "2c2150d92906491fcea5423adf1c5c4b481f27d65e82d24698b23826534c0bf1"
+    },
+    "source.spm": {
+     "bytes": 806435,
+     "sha256": "5775ddc9e3ff2fae91554da56468ad35ff56edaba870fea74447bc7234bfdaa8"
+    },
+    "target.spm": {
+     "bytes": 804600,
+     "sha256": "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052"
+    },
+    "special_tokens_map.json": {
+     "bytes": 74,
+     "sha256": "5e4d1f5e759d74cb1c2fe1d165cfc62b5237aa904de759380cd6f43042eec723"
+    },
+    "tokenizer_config.json": {
+     "bytes": 282,
+     "sha256": "a914596e6bff113a8428d4793b586da87cd0b95697a0e72aba90cc1d95858481"
+    },
+    "tokenizer.json": {
+     "bytes": 6380952,
+     "sha256": "d0c7da27056e8f42adce9e76d8e792e5daa64e15f5acd2e7aabf0121877dd4c1"
+    },
+    "vocab.json": {
+     "bytes": 1747795,
+     "sha256": "22c957348eed495ee925afc40a36da3e387c8a34a734c8486967c2dca271613e"
+    },
+    "onnx/encoder_model_quantized.onnx": {
+     "bytes": 52899742,
+     "sha256": "d3b7912bf6a9bd27e4c074c2df91d4ff3d5b4bc5f7f6c8d7cc9c805c98fbafee"
+    },
+    "onnx/decoder_model_quantized.onnx": {
+     "bytes": 59842102,
+     "sha256": "2c66a3981099b40edbb3a0d65e015d05964d42fecb9780f8422776eff5939112"
+    }
+   },
+   "tokenizer": {
+    "source": {
+     "model_type": "UNIGRAM",
+     "piece_size": 32000,
+     "vocab_size_spec": 32000,
+     "spm_unk_id": 0,
+     "spm_bos_id": 1,
+     "spm_eos_id": 2,
+     "spm_pad_id": -1,
+     "byte_fallback": false,
+     "split_by_unicode_script": true,
+     "split_by_number": true,
+     "split_by_whitespace": true,
+     "max_sentencepiece_length": 16,
+     "normalizer": "nmt_nfkc",
+     "add_dummy_prefix": true,
+     "remove_extra_whitespaces": true,
+     "precompiled_charsmap_bytes": 237538,
+     "tsv": "model-assets/translation/en-zh/source_pieces.tsv",
+     "tsv_bytes": 1253462,
+     "tsv_sha256": "4bf482f1e16b984ad8e150c3c88b2a2c382ee34dcad0698916595373963c4767"
+    },
+    "target": {
+     "model_type": "UNIGRAM",
+     "piece_size": 32000,
+     "vocab_size_spec": 32000,
+     "spm_unk_id": 0,
+     "spm_bos_id": 1,
+     "spm_eos_id": 2,
+     "spm_pad_id": -1,
+     "byte_fallback": false,
+     "split_by_unicode_script": true,
+     "split_by_number": true,
+     "split_by_whitespace": true,
+     "max_sentencepiece_length": 16,
+     "normalizer": "nmt_nfkc",
+     "add_dummy_prefix": true,
+     "remove_extra_whitespaces": true,
+     "precompiled_charsmap_bytes": 237538,
+     "tsv": "model-assets/translation/en-zh/target_pieces.tsv",
+     "tsv_bytes": 1249908,
+     "tsv_sha256": "f104dc1f21be805c8664d0aa55fcdeeeebff47968f0da4ec913b89a720fd88da"
+    }
+   },
+   "onnx_io": {
+    "encoder_inputs": [
+     [
+      "input_ids",
+      [
+       "batch_size",
+       "encoder_sequence_length"
+      ],
+      "tensor(int64)"
+     ],
+     [
+      "attention_mask",
+      [
+       "batch_size",
+       "encoder_sequence_length"
+      ],
+      "tensor(int64)"
+     ]
+    ],
+    "encoder_outputs": [
+     [
+      "last_hidden_state",
+      [
+       "batch_size",
+       "encoder_sequence_length",
+       512
+      ]
+     ]
+    ],
+    "decoder_inputs": [
+     [
+      "encoder_attention_mask",
+      [
+       "batch_size",
+       "encoder_sequence_length"
+      ],
+      "tensor(int64)"
+     ],
+     [
+      "input_ids",
+      [
+       "batch_size",
+       "decoder_sequence_length"
+      ],
+      "tensor(int64)"
+     ],
+     [
+      "encoder_hidden_states",
+      [
+       "batch_size",
+       "encoder_sequence_length",
+       512
+      ],
+      "tensor(float)"
+     ]
+    ],
+    "decoder_outputs": [
+     [
+      "logits",
+      [
+       "batch_size",
+       "decoder_sequence_length",
+       65001
+      ]
+     ],
+     [
+      "present.0.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.0.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.0.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.0.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.1.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.1.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.1.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.1.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.2.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.2.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.2.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.2.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.3.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.3.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.3.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.3.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.4.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.4.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.4.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.4.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.5.decoder.key",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.5.decoder.value",
+      [
+       "batch_size",
+       8,
+       "past_decoder_sequence_length + 1",
+       64
+      ]
+     ],
+     [
+      "present.5.encoder.key",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ],
+     [
+      "present.5.encoder.value",
+      [
+       "batch_size",
+       8,
+       "encoder_sequence_length_out",
+       64
+      ]
+     ]
+    ]
+   },
+   "translations": [
+    {
+     "source": "Hello, world. This is an offline translation test.",
+     "output": "你好,世界,这是一次离线翻译测试",
+     "src_ids": [
+      5,
+      3828,
+      2,
+      431,
+      6,
+      208,
+      32,
+      59,
+      1122,
+      7159,
+      9716,
+      5896,
+      6,
+      0
+     ],
+     "out_ids": [
+      65000,
+      5359,
+      2,
+      955,
+      2,
+      1841,
+      1932,
+      3994,
+      2880,
+      7916,
+      7467,
+      0
+     ],
+     "latency_s_median": 0.680354135000016,
+     "latency_s_runs": [
+      0.8091139160001148,
+      0.680354135000016,
+      0.6001070980000804
+     ]
+    },
+    {
+     "source": "I will go to the train station to pick up my friend at eight tomorrow morning.",
+     "output": "明天早上八点我去火车站接我的朋友",
+     "src_ids": [
+      5,
+      28,
+      75,
+      374,
+      9,
+      3,
+      8396,
+      6554,
+      9,
+      9647,
+      186,
+      162,
+      3972,
+      48,
+      4331,
+      6085,
+      3937,
+      6,
+      0
+     ],
+     "out_ids": [
+      65000,
+      12516,
+      14013,
+      3981,
+      994,
+      18829,
+      20844,
+      2941,
+      3629,
+      18935,
+      0
+     ],
+     "latency_s_median": 0.5112056680000023,
+     "latency_s_runs": [
+      0.5097190860001319,
+      0.5823371400001633,
+      0.5112056680000023
+     ]
+    },
+    {
+     "source": "The food at this restaurant is delicious and not expensive.",
+     "output": "这家餐厅的食物很好吃,不贵",
+     "src_ids": [
+      5,
+      26,
+      1108,
+      48,
+      58,
+      26887,
+      32,
+      41329,
+      7,
+      56,
+      18820,
+      6,
+      0
+     ],
+     "out_ids": [
+      65000,
+      789,
+      1199,
+      27232,
+      25120,
+      4822,
+      2635,
+      2,
+      156,
+      12476,
+      0
+     ],
+     "latency_s_median": 0.5130865220003216,
+     "latency_s_runs": [
+      0.5883116790000713,
+      0.5130865220003216,
+      0.50814858800004
+     ]
+    },
+    {
+     "source": "Please open the window and let in some fresh air.",
+     "output": "请打开窗户,让新鲜空气。",
+     "src_ids": [
+      5,
+      1878,
+      1459,
+      3,
+      10966,
+      7,
+      1388,
+      11,
+      241,
+      13096,
+      2674,
+      6,
+      0
+     ],
+     "out_ids": [
+      65000,
+      1343,
+      10958,
+      33216,
+      2,
+      1136,
+      31617,
+      12952,
+      10,
+      0
+     ],
+     "latency_s_median": 0.6009279310001148,
+     "latency_s_runs": [
+      0.5007968210002218,
+      0.7764100970002801,
+      0.6009279310001148
+     ]
+    },
+    {
+     "source": "Machine learning is changing the way we work.",
+     "output": "机器学习正在改变我们的工作方式",
+     "src_ids": [
+      5,
+      54465,
+      5303,
+      32,
+      6750,
+      3,
+      483,
+      107,
+      119,
+      6,
+      0
+     ],
+     "out_ids": [
+      65000,
+      8,
+      16206,
+      2901,
+      729,
+      2011,
+      234,
+      581,
+      1020,
+      0
+     ],
+     "latency_s_median": 0.5188128280001365,
+     "latency_s_runs": [
+      0.5130037180001636,
+      0.7036062749998564,
+      0.5188128280001365
+     ]
+    }
+   ],
+   "control_no_lang_token": {
+    "source": "Hello, world. This is an offline translation test.",
+    "output": "你好,世界,这是一次离线翻译测试",
+    "out_ids": [
+     65000,
+     5359,
+     2,
+     955,
+     2,
+     1841,
+     1932,
+     3994,
+     2880,
+     7916,
+     7467,
+     0
+    ],
+    "latency_s": 0.6601816299998973
+   },
+   "single_thread_latency_s_median": 0.3227058970001053,
+   "tokenizer_comparison": [
+    {
+     "text": "Hello, world. This is an offline translation test.",
+     "official_ids": [
+      1506,
+      4,
+      280,
+      6,
+      139,
+      22,
+      44,
+      608,
+      3821,
+      4468,
+      2918,
+      6
+     ],
+     "viterbi_ids": [
+      1506,
+      4,
+      280,
+      6,
+      139,
+      22,
+      44,
+      608,
+      3821,
+      4468,
+      2918,
+      6
+     ],
+     "match": true
+    },
+    {
+     "text": "I will go to the train station to pick up my friend at eight tomorrow morning.",
+     "official_ids": [
+      18,
+      55,
+      211,
+      8,
+      3,
+      3795,
+      3174,
+      8,
+      4152,
+      118,
+      98,
+      1773,
+      36,
+      2193,
+      2717,
+      1804,
+      6
+     ],
+     "viterbi_ids": [
+      18,
+      55,
+      211,
+      8,
+      3,
+      3795,
+      3174,
+      8,
+      4152,
+      118,
+      98,
+      1773,
+      36,
+      2193,
+      2717,
+      1804,
+      6
+     ],
+     "match": true
+    },
+    {
+     "text": "The food at this restaurant is delicious and not expensive.",
+     "official_ids": [
+      19,
+      662,
+      36,
+      43,
+      9737,
+      22,
+      14610,
+      7,
+      40,
+      7498,
+      6
+     ],
+     "viterbi_ids": [
+      19,
+      662,
+      36,
+      43,
+      9737,
+      22,
+      14610,
+      7,
+      40,
+      7498,
+      6
+     ],
+     "match": true
+    },
+    {
+     "text": "Please open the window and let in some fresh air.",
+     "official_ids": [
+      953,
+      823,
+      3,
+      4484,
+      7,
+      716,
+      9,
+      162,
+      5601,
+      1473,
+      6
+     ],
+     "viterbi_ids": [
+      953,
+      823,
+      3,
+      4484,
+      7,
+      716,
+      9,
+      162,
+      5601,
+      1473,
+      6
+     ],
+     "match": true
+    },
+    {
+     "text": "Machine learning is changing the way we work.",
+     "official_ids": [
+      24266,
+      2728,
+      22,
+      3313,
+      3,
+      294,
+      76,
+      84,
+      6
+     ],
+     "viterbi_ids": [
+      24266,
+      2728,
+      22,
+      3313,
+      3,
+      294,
+      76,
+      84,
+      6
+     ],
+     "match": true
+    },
+    {
+     "text": "The price is 3.5 dollars in 2026.",
+     "official_ids": [
+      19,
+      2346,
+      22,
+      10486,
+      1475,
+      9,
+      448,
+      5359,
+      6
+     ],
+     "viterbi_ids": [
+      19,
+      2346,
+      22,
+      10486,
+      1475,
+      9,
+      448,
+      5359,
+      6
+     ],
+     "match": true
+    },
+    {
+     "text": "I write code in Python and Java!",
+     "official_ids": [
+      18,
+      3591,
+      3121,
+      9,
+      358,
+      489,
+      334,
+      772,
+      7,
+      23085,
+      46
+     ],
+     "viterbi_ids": [
+      18,
+      3591,
+      3121,
+      9,
+      358,
+      489,
+      334,
+      772,
+      7,
+      23085,
+      46
+     ],
+     "match": true
+    },
+    {
+     "text": "ＡＢＣ１２３ fullwidth test",
+     "official_ids": [
+      70,
+      12169,
+      21809,
+      333,
+      8008,
+      101,
+      334,
+      2918
+     ],
+     "viterbi_ids": [
+      70,
+      12169,
+      21809,
+      333,
+      8008,
+      101,
+      334,
+      2918
+     ],
+     "match": true
+    },
+    {
+     "text": "  multiple   spaces  test  ",
+     "official_ids": [
+      3407,
+      12469,
+      2918
+     ],
+     "viterbi_ids": [
+      3407,
+      12469,
+      2918
+     ],
+     "match": true
+    },
+    {
+     "text": "Unknown symbol 🙂 test",
+     "official_ids": [
+      17357,
+      7488,
+      20,
+      0,
+      2918
+     ],
+     "viterbi_ids": [
+      17357,
+      7488,
+      20,
+      0,
+      2918
+     ],
+     "match": true
+    }
+   ],
+   "combined_vocab_tokenizer_json": {
+    "model_type": "Unigram",
+    "vocab_entries": 65001,
+    "unk_id_in_file": 2,
+    "comparison": [
+     {
+      "text": "Hello, world. This is an offline translation test.",
+      "match": true,
+      "ref_ids": [
+       3828,
+       2,
+       431,
+       6,
+       208,
+       32,
+       59,
+       1122,
+       7159,
+       9716,
+       5896,
+       6
+      ],
+      "viterbi_ids": [
+       3828,
+       2,
+       431,
+       6,
+       208,
+       32,
+       59,
+       1122,
+       7159,
+       9716,
+       5896,
+       6
+      ]
+     },
+     {
+      "text": "I will go to the train station to pick up my friend at eight tomorrow morning.",
+      "match": true,
+      "ref_ids": [
+       28,
+       75,
+       374,
+       9,
+       3,
+       8396,
+       6554,
+       9,
+       9647,
+       186,
+       162,
+       3972,
+       48,
+       4331,
+       6085,
+       3937,
+       6
+      ],
+      "viterbi_ids": [
+       28,
+       75,
+       374,
+       9,
+       3,
+       8396,
+       6554,
+       9,
+       9647,
+       186,
+       162,
+       3972,
+       48,
+       4331,
+       6085,
+       3937,
+       6
+      ]
+     },
+     {
+      "text": "The food at this restaurant is delicious and not expensive.",
+      "match": true,
+      "ref_ids": [
+       26,
+       1108,
+       48,
+       58,
+       26887,
+       32,
+       41329,
+       7,
+       56,
+       18820,
+       6
+      ],
+      "viterbi_ids": [
+       26,
+       1108,
+       48,
+       58,
+       26887,
+       32,
+       41329,
+       7,
+       56,
+       18820,
+       6
+      ]
+     },
+     {
+      "text": "Please open the window and let in some fresh air.",
+      "match": true,
+      "ref_ids": [
+       1878,
+       1459,
+       3,
+       10966,
+       7,
+       1388,
+       11,
+       241,
+       13096,
+       2674,
+       6
+      ],
+      "viterbi_ids": [
+       1878,
+       1459,
+       3,
+       10966,
+       7,
+       1388,
+       11,
+       241,
+       13096,
+       2674,
+       6
+      ]
+     },
+     {
+      "text": "Machine learning is changing the way we work.",
+      "match": true,
+      "ref_ids": [
+       54465,
+       5303,
+       32,
+       6750,
+       3,
+       483,
+       107,
+       119,
+       6
+      ],
+      "viterbi_ids": [
+       54465,
+       5303,
+       32,
+       6750,
+       3,
+       483,
+       107,
+       119,
+       6
+      ]
+     },
+     {
+      "text": "The price is 3.5 dollars in 2026.",
+      "match": true,
+      "ref_ids": [
+       26,
+       4719,
+       32,
+       27854,
+       2778,
+       11,
+       770,
+       914,
+       6
+      ],
+      "viterbi_ids": [
+       26,
+       4719,
+       32,
+       27854,
+       2778,
+       11,
+       770,
+       914,
+       6
+      ]
+     },
+     {
+      "text": "I write code in Python and Java!",
+      "match": true,
+      "ref_ids": [
+       28,
+       7966,
+       6484,
+       11,
+       455,
+       551,
+       494,
+       908,
+       7,
+       52058,
+       50
+      ],
+      "viterbi_ids": [
+       28,
+       7966,
+       6484,
+       11,
+       455,
+       551,
+       494,
+       908,
+       7,
+       52058,
+       50
+      ]
+     },
+     {
+      "text": "ＡＢＣ１２３ fullwidth test",
+      "match": true,
+      "ref_ids": [
+       80,
+       33550,
+       16026,
+       523,
+       10139,
+       104,
+       494,
+       5896
+      ],
+      "viterbi_ids": [
+       80,
+       33550,
+       16026,
+       523,
+       10139,
+       104,
+       494,
+       5896
+      ]
+     },
+     {
+      "text": "  multiple   spaces  test  ",
+      "match": true,
+      "ref_ids": [
+       6879,
+       26315,
+       5896
+      ],
+      "viterbi_ids": [
+       6879,
+       26315,
+       5896
+      ]
+     },
+     {
+      "text": "Unknown symbol 🙂 test",
+      "match": true,
+      "ref_ids": [
+       49159,
+       18239,
+       8,
+       1,
+       5896
+      ],
+      "viterbi_ids": [
+       49159,
+       18239,
+       8,
+       1,
+       5896
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "peak_rss_mb": 1280.00390625
+}
