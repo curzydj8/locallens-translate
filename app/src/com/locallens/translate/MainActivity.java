@@ -409,19 +409,25 @@ public final class MainActivity extends Activity {
 
     /**
      * 智能镜头页（参考谷歌智能镜头版式，不使用 Google 名称/标识）：
-     * 全屏预览 + 译文叠加；顶部返回箭头 +「智能镜头」+ 小图标（暂停/叠加切换）；
-     * 预览内下方中间白圆快门（「译」），左侧圆形相册钮；
-     * 最下面白色语言条 英语 ⇄ 中文（简体）。实时叠加始终工作，快门拍照翻译。
+     * 预览区占上部 + 译文叠加；顶部返回箭头 +「智能镜头」+ 小图标（暂停/叠加切换）；
+     * 快门白圆「译」叠放在预览区（相框）底部中间、贴近预览底边（下缘距底边 16dp），
+     * 相册圆钮在预览区左下角同排，状态行在快门上方；
+     * 预览区下方白色语言条 英语 ⇄ 中文（简体）。
+     * 实时叠加始终工作，快门拍照翻译。
      */
     private View buildLensScreen() {
-        FrameLayout root = new FrameLayout(this);
+        LinearLayout root = Ui.column(this);
         root.setBackgroundColor(Color.BLACK);
+        FrameLayout previewFrame = new FrameLayout(this);
         previewView = new TextureView(this);
-        root.addView(previewView, new FrameLayout.LayoutParams(
+        previewFrame.addView(previewView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         lensOverlay = new OverlayView(this);
-        root.addView(lensOverlay, new FrameLayout.LayoutParams(
+        previewFrame.addView(lensOverlay, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // 预览区占语言条以上的全部空间（相框），快门/相册叠放在相框底部
+        root.addView(previewFrame, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         // 顶部：返回箭头 + 标题 + 小图标
         LinearLayout top = Ui.row(this);
@@ -460,21 +466,22 @@ public final class MainActivity extends Activity {
         FrameLayout.LayoutParams topLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         topLp.gravity = Gravity.TOP;
-        root.addView(top, topLp);
+        previewFrame.addView(top, topLp);
 
-        // 状态行（预览内、快门上方，小字）
+        // 状态行（预览区内、快门上方小字：快门高 84dp + 底边距 16dp + 间隔 8dp）
         lensStatus = Ui.text(this, "", 12, Color.WHITE);
         lensStatus.setGravity(Gravity.CENTER);
         lensStatus.setShadowLayer(4, 0, 1, Color.BLACK);
         FrameLayout.LayoutParams statusLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         statusLp.gravity = Gravity.BOTTOM;
-        statusLp.bottomMargin = Ui.dp(this, 196);
-        root.addView(lensStatus, statusLp);
+        statusLp.bottomMargin = Ui.dp(this, 108);
+        previewFrame.addView(lensStatus, statusLp);
 
-        // 快门行：左侧圆形相册钮 + 中间白圆快门「译」+ 右侧等宽占位
+        // 相框底部快门行（叠放在预览区内）：左侧圆形相册钮 + 中间白圆快门「译」
+        // + 右侧等宽占位；行底边距预览底边 16dp，快门贴近相框底部
         LinearLayout controls = Ui.row(this);
-        controls.setGravity(Gravity.CENTER);
+        controls.setGravity(Gravity.CENTER_VERTICAL);
         controls.setPadding(Ui.dp(this, 28), 0, Ui.dp(this, 28), 0);
         Button albumBtn = new Button(this);
         albumBtn.setText("🖼");
@@ -500,7 +507,7 @@ public final class MainActivity extends Activity {
                 new android.graphics.drawable.GradientDrawable();
         shutterBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         shutterBg.setColor(Color.WHITE);
-        shutterBg.setStroke(Ui.dp(this, 3), Color.argb(0x88, 0xFF, 0xFF, 0xFF));
+        shutterBg.setStroke(Ui.dp(this, 2), Color.rgb(0xC9, 0xD2, 0xE0));
         shutter.setBackground(shutterBg);
         shutter.setAllCaps(false);
         shutter.setPadding(0, 0, 0, 0);
@@ -514,27 +521,29 @@ public final class MainActivity extends Activity {
         controls.addView(csp2, Ui.weight(1));
         View rightSpacer = new View(this);
         controls.addView(rightSpacer, new LinearLayout.LayoutParams(albumSize, albumSize));
+        // 快门行叠放在相框底部：行高=快门高，下缘距预览底边 16dp
         FrameLayout.LayoutParams controlsLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, shutterSize);
         controlsLp.gravity = Gravity.BOTTOM;
-        controlsLp.bottomMargin = Ui.dp(this, 92);
-        root.addView(controls, controlsLp);
-
-        // 最下面：白色语言条（英语 ⇄ 中文（简体），可交换）
+        controlsLp.bottomMargin = Ui.dp(this, 16);
+        previewFrame.addView(controls, controlsLp);
+        // 预览下方白色语言条面板（仅语言条，快门/相册不在此面板内）
         LinearLayout langPanel = Ui.column(this);
         langPanel.setBackgroundColor(Color.WHITE);
-        langPanel.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 14));
+        langPanel.setPadding(Ui.dp(this, 16), Ui.dp(this, 10),
+                Ui.dp(this, 16), Ui.dp(this, 14));
         lensSrcLabel = Ui.text(this, "", 16, Ui.COLOR_TEXT);
         lensDstLabel = Ui.text(this, "", 16, Ui.COLOR_TEXT);
         lensSrcLabel.setBackground(Ui.rounded(Ui.COLOR_PANEL, 12, this));
         lensDstLabel.setBackground(Ui.rounded(Ui.COLOR_PANEL, 12, this));
         lensSrcLabel.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
         lensDstLabel.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
-        langPanel.addView(buildLanguageBar(lensSrcLabel, lensDstLabel), Ui.matchWrap());
-        FrameLayout.LayoutParams langLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        langLp.gravity = Gravity.BOTTOM;
-        root.addView(langPanel, langLp);
+        langPanel.addView(buildLanguageBar(lensSrcLabel, lensDstLabel),
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 64)));
+        root.addView(langPanel, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
         return root;
     }
 

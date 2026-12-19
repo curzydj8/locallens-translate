@@ -5,11 +5,11 @@
 
 ## 下载
 
-预编译 APK 在 [Release v1.0.1](https://github.com/curzydj8/locallens-translate/releases/tag/v1.0.1)：
+预编译 APK 在 [Release v1.0.3](https://github.com/curzydj8/locallens-translate/releases/tag/v1.0.3)：
 
-- 真机（arm64）：[locallens-translate-1.0.1-arm64-v8a.apk](https://github.com/curzydj8/locallens-translate/releases/download/v1.0.1/locallens-translate-1.0.1-arm64-v8a.apk)（279,579,054 字节，SHA256 `960cd268c76ee7e319d3bda3b45c077a87e313a8666b58cac06563677a44244d`）
-- 模拟器（x86_64）：[locallens-translate-1.0.1-x86_64.apk](https://github.com/curzydj8/locallens-translate/releases/download/v1.0.1/locallens-translate-1.0.1-x86_64.apk)（288,229,800 字节，SHA256 `23fe20877053e6645326de1343d2f26f0e676c76a04ac9a294e8051e8dd56b1d`）
-- 校验文件：[SHA256SUMS](https://github.com/curzydj8/locallens-translate/releases/download/v1.0.1/SHA256SUMS)
+- 真机（arm64）：[locallens-translate-1.0.3-arm64-v8a.apk](https://github.com/curzydj8/locallens-translate/releases/download/v1.0.3/locallens-translate-1.0.3-arm64-v8a.apk)（279,579,054 字节，SHA256 `7357904d47532a8050ece883913bbbc10208aca726a854e4e729adcd3b47768c`）
+- 模拟器（x86_64）：[locallens-translate-1.0.3-x86_64.apk](https://github.com/curzydj8/locallens-translate/releases/download/v1.0.3/locallens-translate-1.0.3-x86_64.apk)（288,229,800 字节，SHA256 `259abe4c78bc9b54ddc260cb3801da70987e554a8d82cf227c135c1cb8fd364e`）
+- 校验文件：[SHA256SUMS](https://github.com/curzydj8/locallens-translate/releases/download/v1.0.3/SHA256SUMS)
 
 系统要求 Android 8.0+；debug 签名，真机相机与性能待验收（见「已知限制」）。
 
@@ -41,8 +41,8 @@
 ./build.sh
 ```
 
-产出 `release/locallens-translate-1.0.1-arm64-v8a.apk`（真机）与
-`release/locallens-translate-1.0.1-x86_64.apk`（模拟器），附 `release/SHA256SUMS`。
+产出 `release/locallens-translate-1.0.3-arm64-v8a.apk`（真机）与
+`release/locallens-translate-1.0.3-x86_64.apk`（模拟器），附 `release/SHA256SUMS`。
 工具链路径可用环境变量覆盖：`JAVA_HOME`、`BT`（build-tools）、`AJAR`（android.jar）、
 `KEYSTORE`、`KS_PASS`。默认使用既有本地工具链与 debug keystore 签名
 （正式发布须换正式签名）。构建细节与约束见 `docs/ARCHITECTURE.md`。
@@ -67,6 +67,15 @@
 - 真机相机与性能未测；模拟器实测见 `docs/TEST_REPORT.md`。
 
 ## 变更记录
+
+- **1.0.3（versionCode 4，2026-12-19）**：版式修正——快门与相册
+  移到相框（预览区）底部而非页面最底部：预览区占上部，快门白圆
+  「译」叠放在预览区底部中间、贴近预览底边（下缘距底边 16dp），
+  相册圆钮在预览区左下角同排，状态行在快门上方，白色语言条在
+  预览下方。未上传 GitHub，待确认。
+- **1.0.2（versionCode 3，2026-12-19）**：智能镜头页快门圆钮与相册
+  按钮移到镜头页最底部一行（左侧相册、中间白圆快门「译」），
+  语言条在其上方，预览区不再叠放快门。未上传 GitHub，待确认。
 
 - **1.0.1（versionCode 2，2026-12-19）**：修复真机摄像头预览向右转 90 度。
   根因：`CameraController.applyTransform()` 竖屏时额外 `postRotate(90)`，

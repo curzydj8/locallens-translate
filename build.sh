@@ -18,7 +18,7 @@ KS_PASS="${KS_PASS:-android}"
 ORT_AAR="$ROOT/downloads/onnxruntime-android-1.32.0.aar"
 BUILD="$ROOT/build"
 RELEASE="$ROOT/release"
-VERSION="${VERSION:-1.0.1}"
+VERSION="${VERSION:-1.0.3}"
 
 mkdir -p "$BUILD" "$RELEASE"
 
