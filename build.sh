@@ -18,7 +18,7 @@ KS_PASS="${KS_PASS:-android}"
 ORT_AAR="$ROOT/downloads/onnxruntime-android-1.32.0.aar"
 BUILD="$ROOT/build"
 RELEASE="$ROOT/release"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.0.1}"
 
 mkdir -p "$BUILD" "$RELEASE"
 
@@ -74,9 +74,12 @@ JAVA_TOOL_OPTIONS="-Xmx1024m" "$BT/d8" --lib "$AJAR" --min-api 26 \
   --output "$BUILD/dex" "$BUILD/app.jar" "$BUILD/ort/classes.jar"
 ls -l "$BUILD/dex/classes.dex"
 
-echo "== aapt2 link（manifest + assets）=="
+echo "== aapt2 compile res（图标）+ link（manifest + assets）=="
+rm -rf "$BUILD/res-compiled" && mkdir -p "$BUILD/res-compiled"
+"$BT/aapt2" compile --dir "$ROOT/app/res" -o "$BUILD/res-compiled/res.zip"
 "$BT/aapt2" link -o "$BUILD/base.apk" -I "$AJAR" \
   --manifest "$ROOT/app/AndroidManifest.xml" \
+  "$BUILD/res-compiled/res.zip" \
   -A "$ASSETS" -0 onnx --min-sdk-version 26 --target-sdk-version 33
 ls -l "$BUILD/base.apk"
 

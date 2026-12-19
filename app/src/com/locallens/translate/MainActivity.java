@@ -15,6 +15,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.TextureView;
@@ -85,10 +87,12 @@ public final class MainActivity extends Activity {
     private TextView lensSrcLabel;
     private TextView lensDstLabel;
     private Button pauseButton;
-    private Button realtimeModeChip;
-    private Button cameraModeChip;
-    private Button lensOnlyChip;
-    private Button lensBothChip;
+    private Button lensToggleButton;
+    /** 自动翻译防抖与结果序号（防旧结果覆盖新输入）。 */
+    private int translateSeq = 0;
+    private final Runnable autoTranslateRunnable = new Runnable() {
+        @Override public void run() { doTranslate(); }
+    };
     private CameraController cameraController;
     private boolean lensVisible = false;
     private boolean realtimeMode = true;
@@ -182,6 +186,14 @@ public final class MainActivity extends Activity {
         inputEdit.setMinHeight(Ui.dp(this, 48));
         inputCard.addView(inputEdit, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        // 输入即译：文本变化 600ms 防抖自动翻译，不用点按钮
+        inputEdit.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) {}
+            @Override public void onTextChanged(CharSequence c, int a, int b, int d) {}
+            @Override public void afterTextChanged(Editable e) {
+                scheduleAutoTranslate();
+            }
+        });
         LinearLayout inputTools = Ui.row(this);
         Button pasteBtn = Ui.textButton(this, "粘贴");
         pasteBtn.setOnClickListener(new View.OnClickListener() {
@@ -201,6 +213,7 @@ public final class MainActivity extends Activity {
                 autoDetect = !autoDetect;
                 Ui.styleChip(MainActivity.this, autoChip, autoDetect);
                 homeStatus.setText(autoDetect ? "已开启自动判语" : "手动方向：用 ⇄ 交换");
+                scheduleAutoTranslate();
             }
         });
         inputTools.addView(pasteBtn);
@@ -246,50 +259,23 @@ public final class MainActivity extends Activity {
         homeDstLabel = Ui.text(this, "", 17, Ui.COLOR_TEXT);
         root.addView(buildLanguageBar(homeSrcLabel, homeDstLabel), Ui.matchWrap());
 
-        // 底部三入口：实时翻译 | 大圆翻译按钮 | 相机
+        // 底部：中间大圆相机按钮（唯一入口，进智能镜头页）
         LinearLayout bottom = Ui.row(this);
         bottom.setGravity(Gravity.CENTER);
         bottom.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 4));
-        bottom.addView(buildEntryButton("实时翻译", new View.OnClickListener() {
+        Button cameraBtn = new Button(this);
+        cameraBtn.setText("📷\n相机");
+        cameraBtn.setTextSize(15);
+        cameraBtn.setTextColor(Color.WHITE);
+        cameraBtn.setBackground(Ui.oval(Ui.COLOR_ACCENT));
+        cameraBtn.setAllCaps(false);
+        cameraBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { openLens(true); }
-        }), Ui.weight(1));
-        Button translateBtn = new Button(this);
-        translateBtn.setText("翻译");
-        translateBtn.setTextSize(18);
-        translateBtn.setTextColor(Color.WHITE);
-        translateBtn.setBackground(Ui.oval(Ui.COLOR_ACCENT));
-        translateBtn.setAllCaps(false);
-        translateBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { doTranslate(); }
         });
-        int circle = Ui.dp(this, 76);
-        bottom.addView(translateBtn, new LinearLayout.LayoutParams(circle, circle));
-        bottom.addView(buildEntryButton("相机", new View.OnClickListener() {
-            @Override public void onClick(View v) { openLens(false); }
-        }), Ui.weight(1));
+        int circle = Ui.dp(this, 84);
+        bottom.addView(cameraBtn, new LinearLayout.LayoutParams(circle, circle));
         root.addView(bottom, Ui.matchWrap());
         return root;
-    }
-
-    /** 底部入口（小圆点图标 + 文字），只放已实现功能。 */
-    private View buildEntryButton(String label, View.OnClickListener listener) {
-        LinearLayout col = Ui.column(this);
-        col.setGravity(Gravity.CENTER);
-        col.setClickable(true);
-        col.setOnClickListener(listener);
-        View dot = new View(this);
-        dot.setBackground(Ui.oval(Ui.COLOR_PANEL));
-        int dotSize = Ui.dp(this, 44);
-        LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSize, dotSize);
-        dotLp.gravity = Gravity.CENTER_HORIZONTAL;
-        col.addView(dot, dotLp);
-        TextView tv = Ui.text(this, label, 14, Ui.COLOR_TEXT);
-        tv.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams tvLp = Ui.matchWrap();
-        tvLp.topMargin = Ui.dp(this, 4);
-        col.addView(tv, tvLp);
-        col.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
-        return col;
     }
 
     /** 语言条：源语言 ⇄ 目标语言，点 ⇄ 交换方向（转手动）。 */
@@ -337,6 +323,18 @@ public final class MainActivity extends Activity {
             outputText.setText(in);
         }
         refreshLanguageBars();
+        scheduleAutoTranslate(); // 交换语言后自动重译
+    }
+
+    /** 防抖调度自动翻译（600ms 内连续输入只译最后一次）。 */
+    private void scheduleAutoTranslate() {
+        mainHandler.removeCallbacks(autoTranslateRunnable);
+        if (inputEdit == null || inputEdit.getText().toString().trim().isEmpty()) {
+            if (outputText != null) outputText.setText("");
+            if (homeStatus != null) homeStatus.setText("");
+            return;
+        }
+        mainHandler.postDelayed(autoTranslateRunnable, 600);
     }
 
     private void pasteFromClipboard() {
@@ -369,9 +367,11 @@ public final class MainActivity extends Activity {
     private void doTranslate() {
         final String text = inputEdit.getText().toString().trim();
         if (text.isEmpty()) {
-            homeStatus.setText("请输入要翻译的文字");
+            outputText.setText("");
+            homeStatus.setText("");
             return;
         }
+        final int seq = ++translateSeq;
         if (autoDetect) {
             direction = TranslateEngine.detectDirection(text);
             refreshLanguageBars();
@@ -407,6 +407,12 @@ public final class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- 镜头页
 
+    /**
+     * 智能镜头页（参考谷歌智能镜头版式，不使用 Google 名称/标识）：
+     * 全屏预览 + 译文叠加；顶部返回箭头 +「智能镜头」+ 小图标（暂停/叠加切换）；
+     * 预览内下方中间白圆快门（「译」），左侧圆形相册钮；
+     * 最下面白色语言条 英语 ⇄ 中文（简体）。实时叠加始终工作，快门拍照翻译。
+     */
     private View buildLensScreen() {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -417,151 +423,148 @@ public final class MainActivity extends Activity {
         root.addView(lensOverlay, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // 顶部：返回 + 标题 + 方向
+        // 顶部：返回箭头 + 标题 + 小图标
         LinearLayout top = Ui.row(this);
-        top.setBackgroundColor(Color.argb(0x99, 0, 0, 0));
-        top.setPadding(Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
+        top.setPadding(Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 8));
         Button back = new Button(this);
-        back.setText("‹ 返回");
+        back.setText("←");
+        back.setTextSize(22);
         back.setTextColor(Color.WHITE);
         back.setBackgroundColor(Color.TRANSPARENT);
         back.setAllCaps(false);
+        back.setPadding(0, 0, 0, 0);
         back.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { closeLens(); }
         });
-        top.addView(back);
-        lensTitle = Ui.text(this, "实时翻译", 17, Color.WHITE);
+        int iconSize = Ui.dp(this, 44);
+        top.addView(back, new LinearLayout.LayoutParams(iconSize, iconSize));
+        lensTitle = Ui.text(this, "智能镜头", 20, Color.WHITE);
         lensTitle.setTypeface(Typeface.DEFAULT_BOLD);
         top.addView(lensTitle, Ui.weight(1));
+        pauseButton = smallLensIcon("⏸");
+        pauseButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                realtimePaused = !realtimePaused;
+                pauseButton.setText(realtimePaused ? "▶" : "⏸");
+                lensStatus.setText(realtimePaused ? "实时分析已暂停" : "实时分析中…");
+                if (!realtimePaused) scheduleRealtime();
+            }
+        });
+        top.addView(pauseButton, new LinearLayout.LayoutParams(iconSize, iconSize));
+        lensToggleButton = smallLensIcon("译");
+        lensToggleButton.setTextSize(14);
+        lensToggleButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { setShowOriginal(!showOriginal); }
+        });
+        top.addView(lensToggleButton, new LinearLayout.LayoutParams(iconSize, iconSize));
         FrameLayout.LayoutParams topLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         topLp.gravity = Gravity.TOP;
         root.addView(top, topLp);
 
-        // 底部控制面板
-        LinearLayout panel = Ui.column(this);
-        panel.setBackgroundColor(Color.argb(0xCC, 0x11, 0x11, 0x11));
-        panel.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 12));
-
-        LinearLayout modeRow = Ui.row(this);
-        modeRow.setGravity(Gravity.CENTER);
-        realtimeModeChip = Ui.chip(this, "实时翻译", true);
-        cameraModeChip = Ui.chip(this, "拍照翻译", false);
-        realtimeModeChip.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { setLensMode(true); }
-        });
-        cameraModeChip.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { setLensMode(false); }
-        });
-        modeRow.addView(realtimeModeChip);
-        View msp = new View(this);
-        modeRow.addView(msp, new LinearLayout.LayoutParams(Ui.dp(this, 8), 1));
-        modeRow.addView(cameraModeChip);
-        panel.addView(modeRow, Ui.matchWrap());
-
-        lensStatus = Ui.text(this, "", 12, Color.rgb(0xCC, 0xCC, 0xCC));
+        // 状态行（预览内、快门上方，小字）
+        lensStatus = Ui.text(this, "", 12, Color.WHITE);
         lensStatus.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams statusLp = Ui.matchWrap();
-        statusLp.topMargin = Ui.dp(this, 6);
-        panel.addView(lensStatus, statusLp);
+        lensStatus.setShadowLayer(4, 0, 1, Color.BLACK);
+        FrameLayout.LayoutParams statusLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        statusLp.gravity = Gravity.BOTTOM;
+        statusLp.bottomMargin = Ui.dp(this, 196);
+        root.addView(lensStatus, statusLp);
 
-        // 语言条（深色面板上白字）
-        lensSrcLabel = Ui.text(this, "", 16, Color.WHITE);
-        lensDstLabel = Ui.text(this, "", 16, Color.WHITE);
-        panel.addView(buildLanguageBar(lensSrcLabel, lensDstLabel), Ui.matchWrap());
-
-        // 控制行：相册 | 快门 | 暂停/继续
+        // 快门行：左侧圆形相册钮 + 中间白圆快门「译」+ 右侧等宽占位
         LinearLayout controls = Ui.row(this);
         controls.setGravity(Gravity.CENTER);
+        controls.setPadding(Ui.dp(this, 28), 0, Ui.dp(this, 28), 0);
         Button albumBtn = new Button(this);
-        albumBtn.setText("相册");
+        albumBtn.setText("🖼");
+        albumBtn.setTextSize(20);
         albumBtn.setTextColor(Color.WHITE);
-        albumBtn.setBackground(Ui.rounded(Color.rgb(0x33, 0x33, 0x33), 20, this));
+        albumBtn.setBackground(Ui.oval(Color.argb(0x66, 0, 0, 0)));
         albumBtn.setAllCaps(false);
+        albumBtn.setPadding(0, 0, 0, 0);
+        albumBtn.setContentDescription("从相册选择图片");
         albumBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { pickImage(); }
         });
-        controls.addView(albumBtn, Ui.weight(1));
+        int albumSize = Ui.dp(this, 56);
+        controls.addView(albumBtn, new LinearLayout.LayoutParams(albumSize, albumSize));
+        View csp1 = new View(this);
+        controls.addView(csp1, Ui.weight(1));
         Button shutter = new Button(this);
-        shutter.setText("拍照");
-        shutter.setTextSize(15);
-        shutter.setTextColor(Ui.COLOR_TEXT);
-        shutter.setBackground(Ui.oval(Color.WHITE));
+        shutter.setText("译");
+        shutter.setTextSize(24);
+        shutter.setTypeface(Typeface.DEFAULT_BOLD);
+        shutter.setTextColor(Color.BLACK);
+        android.graphics.drawable.GradientDrawable shutterBg =
+                new android.graphics.drawable.GradientDrawable();
+        shutterBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        shutterBg.setColor(Color.WHITE);
+        shutterBg.setStroke(Ui.dp(this, 3), Color.argb(0x88, 0xFF, 0xFF, 0xFF));
+        shutter.setBackground(shutterBg);
         shutter.setAllCaps(false);
+        shutter.setPadding(0, 0, 0, 0);
+        shutter.setContentDescription("拍照翻译");
         shutter.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { capturePhoto(); }
         });
-        int shutterSize = Ui.dp(this, 72);
-        LinearLayout.LayoutParams shutterLp =
-                new LinearLayout.LayoutParams(shutterSize, shutterSize);
-        shutterLp.leftMargin = Ui.dp(this, 16);
-        shutterLp.rightMargin = Ui.dp(this, 16);
-        controls.addView(shutter, shutterLp);
-        pauseButton = new Button(this);
-        pauseButton.setText("暂停");
-        pauseButton.setTextColor(Color.WHITE);
-        pauseButton.setBackground(Ui.rounded(Color.rgb(0x33, 0x33, 0x33), 20, this));
-        pauseButton.setAllCaps(false);
-        pauseButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                realtimePaused = !realtimePaused;
-                pauseButton.setText(realtimePaused ? "继续" : "暂停");
-                lensStatus.setText(realtimePaused ? "实时分析已暂停" : "实时分析中…");
-            }
-        });
-        controls.addView(pauseButton, Ui.weight(1));
-        panel.addView(controls, Ui.matchWrap());
-
-        // 叠加显示切换：仅译文 / 原文+译文
-        LinearLayout toggleRow = Ui.row(this);
-        toggleRow.setGravity(Gravity.CENTER);
-        lensOnlyChip = Ui.chip(this, "仅译文", true);
-        lensBothChip = Ui.chip(this, "原文+译文", false);
-        lensOnlyChip.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { setShowOriginal(false); }
-        });
-        lensBothChip.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { setShowOriginal(true); }
-        });
-        toggleRow.addView(lensOnlyChip);
-        View tsp = new View(this);
-        toggleRow.addView(tsp, new LinearLayout.LayoutParams(Ui.dp(this, 8), 1));
-        toggleRow.addView(lensBothChip);
-        LinearLayout.LayoutParams toggleLp = Ui.matchWrap();
-        toggleLp.topMargin = Ui.dp(this, 8);
-        panel.addView(toggleRow, toggleLp);
-
-        FrameLayout.LayoutParams panelLp = new FrameLayout.LayoutParams(
+        int shutterSize = Ui.dp(this, 84);
+        controls.addView(shutter, new LinearLayout.LayoutParams(shutterSize, shutterSize));
+        View csp2 = new View(this);
+        controls.addView(csp2, Ui.weight(1));
+        View rightSpacer = new View(this);
+        controls.addView(rightSpacer, new LinearLayout.LayoutParams(albumSize, albumSize));
+        FrameLayout.LayoutParams controlsLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        panelLp.gravity = Gravity.BOTTOM;
-        root.addView(panel, panelLp);
+        controlsLp.gravity = Gravity.BOTTOM;
+        controlsLp.bottomMargin = Ui.dp(this, 92);
+        root.addView(controls, controlsLp);
+
+        // 最下面：白色语言条（英语 ⇄ 中文（简体），可交换）
+        LinearLayout langPanel = Ui.column(this);
+        langPanel.setBackgroundColor(Color.WHITE);
+        langPanel.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 14));
+        lensSrcLabel = Ui.text(this, "", 16, Ui.COLOR_TEXT);
+        lensDstLabel = Ui.text(this, "", 16, Ui.COLOR_TEXT);
+        lensSrcLabel.setBackground(Ui.rounded(Ui.COLOR_PANEL, 12, this));
+        lensDstLabel.setBackground(Ui.rounded(Ui.COLOR_PANEL, 12, this));
+        lensSrcLabel.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+        lensDstLabel.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+        langPanel.addView(buildLanguageBar(lensSrcLabel, lensDstLabel), Ui.matchWrap());
+        FrameLayout.LayoutParams langLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        langLp.gravity = Gravity.BOTTOM;
+        root.addView(langPanel, langLp);
         return root;
+    }
+
+    /** 镜头页顶部小图标钮（半透明深底圆钮）。 */
+    private Button smallLensIcon(String text) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setTextSize(16);
+        b.setTextColor(Color.WHITE);
+        b.setBackground(Ui.oval(Color.argb(0x66, 0, 0, 0)));
+        b.setAllCaps(false);
+        b.setPadding(0, 0, 0, 0);
+        return b;
     }
 
     private void setShowOriginal(boolean show) {
         showOriginal = show;
-        Ui.styleChip(this, lensOnlyChip, !show);
-        Ui.styleChip(this, lensBothChip, show);
+        if (lensToggleButton != null) lensToggleButton.setText(show ? "原+译" : "译");
         Ui.styleChip(this, resultOnlyChip, !show);
         Ui.styleChip(this, resultBothChip, show);
         lensOverlay.setShowOriginal(show);
         resultOverlay.setShowOriginal(show);
     }
 
+    /** 智能镜头始终实时叠加；快门拍照翻译。realtime 参数保留兼容旧调用。 */
     private void setLensMode(boolean realtime) {
-        realtimeMode = realtime;
-        Ui.styleChip(this, realtimeModeChip, realtime);
-        Ui.styleChip(this, cameraModeChip, !realtime);
-        lensTitle.setText(realtime ? "实时翻译" : "相机翻译");
-        pauseButton.setEnabled(realtime);
-        if (!realtime) {
-            lensOverlay.clear();
-            lastOcrSignature = "";
-            lensStatus.setText("对准文字后点拍照，或从相册选图");
-        } else {
-            lensStatus.setText(realtimePaused ? "实时分析已暂停" : "实时分析中…");
-            scheduleRealtime();
-        }
+        realtimeMode = true;
+        lensTitle.setText("智能镜头");
+        lensStatus.setText(realtimePaused ? "实时分析已暂停" : "实时分析中…");
+        scheduleRealtime();
     }
 
     private void openLens(boolean realtime) {

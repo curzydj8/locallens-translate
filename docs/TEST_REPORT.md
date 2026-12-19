@@ -99,3 +99,22 @@ TCG 下 det+rec 运行 13 分钟未完成而中止；改推同内容 640×380 �
 - OPUS-MT 译文质量缺陷（否定、标点等）见 `MODEL_GUIDE.md`。
 - APK 266.6 MiB（arm64）体积大；debug 签名，正式发布须换签名并做
   CC-BY-4.0 署名随包（`model-assets/LICENSES.md`）与 en→zh 许可口径确认。
+
+## 1.0.1 摄像头方向修复（2026-12-19）
+
+- 问题：用户真机反馈预览向右转 90 度。根因 `applyTransform()` 竖屏
+  额外 `postRotate(90)` 多转一次（缓冲已按传感器方向呈现）。
+- 修复：官方 Camera2Basic 标准变换（display rotation 驱动），
+  versionCode 2 / versionName 1.0.1，双 ABI 重建，权限仍仅 CAMERA。
+- 模拟器验证：x86_64 包安装成功（versionCode 2 / 1.0.1），镜头页
+  打开相机 id=0 预览 1280x720、sensor=90，logcat
+  `applyTransform view=888x504 rotation=0 sensor=90`（不再多转 90），
+  进程存活未崩；截图 `06-lens-1.0.1.png`（含 SystemUI ANR 弹窗，
+  TCG 过载所致，预览在弹窗后可见）。**模拟器虚拟相机方向与真机
+  不同，不能证明真机方向已修复**，须真机复测。
+- 同版 UI 改版（自动翻译/主屏相机圆钮/智能镜头版式）模拟器截图：
+  `07-home-1.0.1.png`、`08-lens-1.0.1.png`。
+- 图标：应用列表截图 `09-launcher-1.0.1.png` 显示新 E/文图标；
+  主屏 `07-home-1.0.1.png`、智能镜头 `08-lens-1.0.1.png` 版式正常，
+  预览画面正向未横转。自动翻译为 TextWatcher 600ms 防抖（代码核对，
+  TCG 下未做输入端到端计时验证）。
